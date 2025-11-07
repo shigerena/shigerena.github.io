@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>立冬礼物</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #fff; /* 背景改为白色 */
+            font-family: "Microsoft YaHei", sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        /* 叠加弹窗样式（白色背景+缩小尺寸） */
+        .blessing-modal {
+            position: absolute;
+            top: calc(50% - 40px);
+            left: calc(50% - 80px);
+            background-color: #fff; /* 弹窗白色 */
+            border: 1px solid #eee;
+            padding: 20px 30px; /* 缩小尺寸 */
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            z-index: 10;
+            color: #333; /* 文字深色适配白色背景 */
+            font-size: 16px; /* 缩小字体 */
+            transition: opacity 0.5s ease, transform 0.3s ease;
+        }
+        /* 初始弹窗（白色系适配） */
+        .initial-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #fff;
+            border: 1px solid #eee;
+            padding: 30px 50px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            z-index: 100;
+        }
+        .gift-title {
+            color: #333;
+            font-size: 22px;
+            margin-bottom: 25px;
+        }
+        .gift-btn {
+            padding: 10px 25px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .confirm-btn {
+            background-color: #f0f8fb;
+            color: #4299e1;
+        }
+        .cancel-btn {
+            background-color: #f8f8f8;
+            color: #666;
+        }
+        .gift-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body>
+    <!-- 初始打开确认弹窗 -->
+    <div class="initial-modal" id="initialModal">
+        <h2 class="gift-title">🎁 立冬礼物 您有一份立冬礼物，确定要打开吗? 🎁</h2>
+        <button class="gift-btn confirm-btn" id="confirmBtn">确定</button>
+        <button class="gift-btn cancel-btn" id="cancelBtn">取消</button>
+    </div>
+
+    <!-- 祝福弹窗容器 -->
+    <div id="blessingContainer"></div>
+
+    <script>
+        // 立冬祝福语录数组（新增至23条，均含礼物图案🎁）
+        const blessings = [
+            "🎁 立冬安康，冬暖常安 🎁",
+            "🎁 三餐暖，四季安 ❄️",
+            "🎁 所得皆所期，所行皆坦途 🎁",
+            "🎁 添衣保暖，万事顺意 🎁",
+            "🎁 日子清欢，岁月安然 🎁",
+            "🎁 被世界温柔以待 ❄️",
+            "🎁 冬来无恙，喜乐常伴 🎁",
+            "🎁 寒夜有暖，好运连连 🎁",
+            "🎁 立冬添福，岁岁无忧 🎁",
+            "🎁 冬阳送暖，平安喜乐 🎁",
+            "🎁 秋收冬藏，福气满仓 🎁",
+            "🎁 寒来不惧，温暖常随 🎁",
+            "🎁 立冬吉祥，万事胜意 🎁",
+            "🎁 围炉夜话，温情相伴 🎁",
+            "🎁 冬风不寒，好运常伴 🎁",
+            "🎁 岁月静好，立冬安康 🎁",
+            "🎁 添衣加暖，福气绵绵 🎁",
+            "🎁 立冬顺遂，喜乐无忧 🎁",
+            "🎁 寒尽春来，万事可期 🎁",
+            "🎁 冬日常欢，平安相伴 🎁",
+            "🎁 立冬送福，温暖如初 🎁",
+            "🎁 三餐四季，温暖相依 🎁",
+            "🎁 立冬安康，岁岁长安 🎁"
+        ];
+
+        // 生成叠加弹窗（随机位置+自动消失）
+        function createBlessingModal() {
+            const container = document.getElementById('blessingContainer');
+            const modal = document.createElement('div');
+            modal.classList.add('blessing-modal');
+            
+            // 随机选择祝福
+            const randomBlessing = blessings[Math.floor(Math.random() * blessings.length)];
+            modal.textContent = randomBlessing;
+            
+            // 随机位置（实现叠加错落感）
+            const randomTop = Math.random() * 60 + 20; // 20%-80% 垂直范围
+            const randomLeft = Math.random() * 60 + 20; // 20%-80% 水平范围
+            const randomZIndex = Math.floor(Math.random() * 100); // 随机层级
+            modal.style.top = `${randomTop}%`;
+            modal.style.left = `${randomLeft}%`;
+            modal.style.zIndex = randomZIndex;
+            modal.style.transform = `translate(-50%, -50%) scale(${0.8 + Math.random() * 0.4})`; // 随机缩放
+            
+            container.appendChild(modal);
+
+            // 3秒后自动消失（避免页面拥挤）
+            setTimeout(() => {
+                modal.style.opacity = '0';
+                setTimeout(() => {
+                    modal.remove();
+                }, 500);
+            }, 3000);
+        }
+
+        // 定时生成弹窗（每0.5秒一次）
+        let blessingInterval;
+        document.getElementById('confirmBtn').addEventListener('click', function() {
+            document.getElementById('initialModal').style.display = 'none';
+            // 启动定时器，0.5秒生成一个
+            blessingInterval = setInterval(createBlessingModal, 500);
+        });
+
+        document.getElementById('cancelBtn').addEventListener('click', function() {
+            alert('没关系～ 这份立冬祝福一直为你保留，随时可以再来打开哦！');
+        });
+    </script>
+</body>
+</html>
